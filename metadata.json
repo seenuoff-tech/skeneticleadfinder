@@ -1,0 +1,6 @@
+{
+  "name": "Skenetic Digital Lead Finder",
+  "description": "Internal business lead generation platform for Skenetic Digital to discover local businesses and identify prospects without a website on Google Business Profile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
