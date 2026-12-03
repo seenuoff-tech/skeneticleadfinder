@@ -33,21 +33,29 @@ export async function initDatabase() {
       ssl
     };
 
-    const bootstrap = await mysql.createConnection(baseConfig);
-    await bootstrap.query(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
-    await bootstrap.end();
+    const makePool = () =>
+      mysql.createPool({
+        ...baseConfig,
+        database,
+        waitForConnections: true,
+        connectionLimit: process.env.VERCEL ? 3 : 10,
+        queueLimit: 0,
+        enableKeepAlive: true,
+        keepAliveInitialDelay: 10000
+      });
 
-    pool = mysql.createPool({
-      ...baseConfig,
-      database,
-      waitForConnections: true,
-      connectionLimit: 10,
-      queueLimit: 0,
-      enableKeepAlive: true,
-      keepAliveInitialDelay: 10000
-    });
-
-    await pool.query('SELECT 1');
+    pool = makePool();
+    try {
+      await pool.query('SELECT 1');
+    } catch (dbErr) {
+      if (dbErr?.code !== 'ER_BAD_DB_ERROR') throw dbErr;
+      await pool.end().catch(() => {});
+      const bootstrap = await mysql.createConnection(baseConfig);
+      await bootstrap.query(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
+      await bootstrap.end();
+      pool = makePool();
+      await pool.query('SELECT 1');
+    }
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS saved_leads (

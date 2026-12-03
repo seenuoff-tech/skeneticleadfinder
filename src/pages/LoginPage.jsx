@@ -20,7 +20,7 @@ export default function LoginPage({ onAuthenticated }) {
         body: JSON.stringify({ email: form.email, password: form.password })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      if (!res.ok) throw new Error(data.error || `Login failed (HTTP ${res.status}).`);
       onAuthenticated(data.user);
     } catch (err) {
       setError(err.message);
